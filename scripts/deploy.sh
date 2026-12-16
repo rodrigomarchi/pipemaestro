@@ -178,6 +178,18 @@ ls -t "${DIST_DIR}"/*.tar.gz 2>/dev/null | tail -n +$((KEEP_RELEASES + 1)) | xar
 rm -rf "${SOURCE_DIR}/_build/prod/rel/${APP_NAME}"
 # shellcheck disable=SC2012
 ls -t "${SOURCE_DIR}/_build/prod/"*.tar.gz 2>/dev/null | tail -n +2 | xargs -r rm -f
+# DeployEx writes a record of every deploy and restart and never removes one,
+# then reads them all every second (683 records cost ~22% of a core on Sun).
+# It only needs the newest few (the running version, the manual-mode list of
+# 10, the version to fall back to), so the oldest go. The records are DeployEx's.
+KEEP_HISTORY=10
+HISTORY_DIR="/var/lib/deployex/storage/${APP_NAME}/deployex/history"
+STALE_HISTORY=$(ls "${HISTORY_DIR}" 2>/dev/null | sort -r | tail -n +$((KEEP_HISTORY + 1)) || true)
+if [ -n "${STALE_HISTORY}" ]; then
+  (cd "${HISTORY_DIR}" && echo "${STALE_HISTORY}" | sudo -n -u deployex xargs rm -f) \
+    && echo "==> Pruned $(echo "${STALE_HISTORY}" | wc -l | tr -d ' ') old DeployEx history record(s)" \
+    || echo "==> Could not prune the DeployEx history (sudo as deployex refused), left as is"
+fi
 
 echo "==> Disk after cleanup: $(df -Ph "${HOME}" | awk 'NR==2 {print $4}') free"
 echo "==> Handed to DeployEx: ${DIST_DIR}/${APP_NAME}-${RELEASE_VERSION}.tar.gz"
