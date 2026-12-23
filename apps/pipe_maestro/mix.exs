@@ -51,11 +51,11 @@ defmodule PipeMaestro.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:dns_cluster, "~> 0.2.0"},
+      {:dns_cluster, "~> 0.3.1"},
       {:phoenix_pubsub, "~> 2.4"},
       {:ecto_sql, "~> 3.13"},
       {:postgrex, ">= 0.0.0"},
-      {:bcrypt_elixir, "~> 3.0"},
+      {:bcrypt_elixir, "~> 4.0"},
       # Reading pipelines exported as YAML.
       {:yaml_elixir, "~> 2.11"},
       # The git hosts' APIs (PipeMaestro.Integrations); Plug for Req.Test.

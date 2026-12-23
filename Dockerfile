@@ -8,7 +8,7 @@
 #     -e SECRETS_KEY=... -e PHX_HOST=plataforma.exemplo.com pipemaestro
 #
 # See docs/guias/instalacao.md.
-ARG ELIXIR_IMAGE=elixir:1.20.4-otp-28-slim
+ARG ELIXIR_IMAGE=elixir:1.20.5-otp-29-slim
 
 FROM ${ELIXIR_IMAGE} AS build
 
