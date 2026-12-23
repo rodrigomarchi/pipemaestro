@@ -37,7 +37,10 @@ if [ -z "$(git ls-remote origin "refs/heads/${REF}" "refs/tags/${REF}" 2>/dev/nu
 fi
 
 echo "==> Building ${REF} on Sun (${DEPLOY_USER}@${SUN_IP}:${SSH_PORT})"
-ssh -p "${SSH_PORT}" "${DEPLOY_USER}@${SUN_IP}" "~/bin/pipemaestro-deploy deploy ${REF}" | tee "${LOG}"
+# The server build can print nothing for minutes; the keepalive holds the
+# connection through idle timeouts and gives up after six missed answers
+# instead of leaving the deploy waiting forever.
+ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 -p "${SSH_PORT}" "${DEPLOY_USER}@${SUN_IP}" "~/bin/pipemaestro-deploy deploy ${REF}" | tee "${LOG}"
 
 RELEASE="$(sed -n 's/^RELEASE=//p' "${LOG}" | tail -n 1)"
 if [ -z "${RELEASE}" ]; then
