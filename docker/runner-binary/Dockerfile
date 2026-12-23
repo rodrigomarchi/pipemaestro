@@ -9,10 +9,10 @@
 # the hosts' own Erlang (.tool-versions). The binary talks to the control
 # plane over a WebSocket, never Erlang distribution, so the two need not
 # match. See docs/adr/0020-binarios-do-runner-no-deploy.md.
-ARG OTP_IMAGE=erlang:28.5.0.6
+ARG OTP_IMAGE=erlang:29.0.6
 FROM ${OTP_IMAGE}
 
-ARG ELIXIR_VERSION=1.20.4
+ARG ELIXIR_VERSION=1.20.5
 ARG ZIG_VERSION=0.16.0
 
 RUN apt-get update -y \
@@ -27,7 +27,7 @@ RUN arch="$(uname -m)" \
     && mv "/opt/zig-${arch}-linux-${ZIG_VERSION}" /opt/zig
 
 RUN curl -fsSL -o /tmp/elixir.zip \
-       "https://github.com/elixir-lang/elixir/releases/download/v${ELIXIR_VERSION}/elixir-otp-28.zip" \
+       "https://github.com/elixir-lang/elixir/releases/download/v${ELIXIR_VERSION}/elixir-otp-29.zip" \
     && unzip -q /tmp/elixir.zip -d /opt/elixir && rm /tmp/elixir.zip
 
 ENV PATH=/opt/zig:/opt/elixir/bin:$PATH \
